@@ -1,24 +1,21 @@
 import Light from "./Light";
 import StatsBar from "./StatsBar";
-import useTrafficLights from "./context/useTrafficLights";
 import "./TrafficLights.css";
 
-const TrafficLights = () => {
-  const {
-    currentSignal,
-    clickCounters,
-    totalClicks,
-    orientation,
-    isAutomatic,
-    baseDuration,
-    baseDurations,
-    selectSignal,
-    startAutomatic,
-    stopAutomatic,
-    toggleOrientation,
-    setBaseDuration,
-  } = useTrafficLights();
-
+const TrafficLights = ({
+  currentSignal,
+  clickCounters,
+  totalClicks,
+  orientation,
+  isAutomatic,
+  baseDuration,
+  baseDurations,
+  onSelectSignal,
+  onStartAutomatic,
+  onStopAutomatic,
+  onToggleOrientation,
+  onBaseDurationChange,
+}) => {
   const orientationLabel =
     orientation === "vertical" ? "Вертикальна" : "Горизонтальна";
 
@@ -29,19 +26,19 @@ const TrafficLights = () => {
           tlColor="red"
           isActive={currentSignal === "red"}
           disabled={isAutomatic}
-          onSelect={selectSignal}
+          onSelect={onSelectSignal}
         />
         <Light
           tlColor="yellow"
           isActive={currentSignal === "yellow"}
           disabled={isAutomatic}
-          onSelect={selectSignal}
+          onSelect={onSelectSignal}
         />
         <Light
           tlColor="green"
           isActive={currentSignal === "green"}
           disabled={isAutomatic}
-          onSelect={selectSignal}
+          onSelect={onSelectSignal}
         />
       </div>
 
@@ -56,10 +53,10 @@ const TrafficLights = () => {
         isAutomatic={isAutomatic}
         baseDuration={baseDuration}
         baseDurations={baseDurations}
-        onBaseDurationChange={setBaseDuration}
-        onStart={startAutomatic}
-        onStop={stopAutomatic}
-        onToggleOrientation={toggleOrientation}
+        onBaseDurationChange={onBaseDurationChange}
+        onStart={onStartAutomatic}
+        onStop={onStopAutomatic}
+        onToggleOrientation={onToggleOrientation}
       />
     </div>
   );
