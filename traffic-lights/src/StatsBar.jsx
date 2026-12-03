@@ -1,4 +1,5 @@
 import PropTypes from "prop-types";
+import StatsSummary from "./components/StatsSummary";
 import "./StatsBar.css";
 
 const StatsBar = ({
@@ -19,13 +20,15 @@ const StatsBar = ({
 }) => {
   return (
     <div className="stats-bar">
-      <div>red: {red}</div>
-      <div>yellow: {yellow}</div>
-      <div>green: {green}</div>
-      <div>total clicks: {total}</div>
-      <div>current: {currentSignal}</div>
-      <div>orientation: {orientationLabel}</div>
-      <div>mode: {isAutomatic ? "auto" : "manual"}</div>
+      <StatsSummary
+        red={red}
+        yellow={yellow}
+        green={green}
+        currentSignal={currentSignal}
+        total={total}
+        orientationLabel={orientationLabel}
+        isAutomatic={isAutomatic}
+      />
       <label>
         base:{" "}
         <select
