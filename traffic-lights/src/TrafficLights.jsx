@@ -1,4 +1,3 @@
-import PropTypes from "prop-types";
 import { useEffect, useState } from "react";
 import Light from "./Light";
 import StatsBar from "./StatsBar";
@@ -108,7 +107,5 @@ const TrafficLights = () => {
     </div>
   );
 };
-
-TrafficLights.propTypes = {};
 
 export default TrafficLights;
