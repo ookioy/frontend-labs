@@ -52,35 +52,54 @@ function TrafficLightsProvider({ children }) {
     return () => clearTimeout(timeoutId);
   }, [isAutomatic, phaseIndex, baseDuration, clearSaveFeedback]);
 
+  const applyServerTrafficLights = useCallback((trafficLights) => {
+    const mainTrafficLight = trafficLights.find(({ id }) => id === "main");
+
+    if (!mainTrafficLight) {
+      throw new Error('The server response did not contain the "main" traffic light.');
+    }
+
+    setServerTrafficLights(trafficLights);
+    setTrafficState((previous) => ({
+      ...previous,
+      phaseIndex: MANUAL_PHASE[mainTrafficLight.currentSignal],
+    }));
+  }, []);
+
+  const completeTrafficLightsLoad = useCallback(
+    (trafficLights) => {
+      applyServerTrafficLights(trafficLights);
+      setLoadStatus("success");
+    },
+    [applyServerTrafficLights],
+  );
+
+  const handleTrafficLightsLoadError = useCallback((error) => {
+    setLoadError(
+      error instanceof Error ? error.message : "Failed to load traffic lights.",
+    );
+    setLoadStatus("error");
+  }, []);
+
+  const loadTrafficLights = useCallback(async () => {
+    try {
+      completeTrafficLightsLoad(await listTrafficLights());
+    } catch (error) {
+      handleTrafficLightsLoadError(error);
+    }
+  }, [completeTrafficLightsLoad, handleTrafficLightsLoadError]);
+
+  useEffect(() => {
+    listTrafficLights()
+      .then(completeTrafficLightsLoad)
+      .catch(handleTrafficLightsLoadError);
+  }, [completeTrafficLightsLoad, handleTrafficLightsLoadError]);
+
   const reloadTrafficLights = useCallback(async () => {
     setLoadStatus("loading");
     setLoadError("");
-
-    try {
-      const trafficLights = await listTrafficLights();
-      const mainTrafficLight = trafficLights.find(({ id }) => id === "main");
-
-      if (!mainTrafficLight) {
-        throw new Error('The server response did not contain the "main" traffic light.');
-      }
-
-      setServerTrafficLights(trafficLights);
-      setTrafficState((previous) => ({
-        ...previous,
-        phaseIndex: MANUAL_PHASE[mainTrafficLight.currentSignal],
-      }));
-      setLoadStatus("success");
-    } catch (error) {
-      setLoadError(
-        error instanceof Error ? error.message : "Failed to load traffic lights.",
-      );
-      setLoadStatus("error");
-    }
-  }, []);
-
-  useEffect(() => {
-    void reloadTrafficLights();
-  }, [reloadTrafficLights]);
+    await loadTrafficLights();
+  }, [loadTrafficLights]);
 
   const saveCurrentSignal = useCallback(async () => {
     if (saveInProgress.current) return;
