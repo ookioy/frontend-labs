@@ -20,3 +20,25 @@ function getSheet_() {
 
   return sheet;
 }
+
+function json_(payload) {
+  return ContentService.createTextOutput(JSON.stringify(payload)).setMimeType(
+    ContentService.MimeType.JSON,
+  );
+}
+
+function jsonOk_(data) {
+  return json_({
+    ok: true,
+    data,
+    error: null,
+  });
+}
+
+function jsonError_(code, message) {
+  return json_({
+    ok: false,
+    data: null,
+    error: { code, message },
+  });
+}
