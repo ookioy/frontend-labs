@@ -78,6 +78,10 @@ function TrafficLightsProvider({ children }) {
     }
   }, []);
 
+  useEffect(() => {
+    void reloadTrafficLights();
+  }, [reloadTrafficLights]);
+
   const saveCurrentSignal = useCallback(async () => {
     if (saveInProgress.current) return;
 
