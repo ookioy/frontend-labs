@@ -42,3 +42,35 @@ function jsonError_(code, message) {
     error: { code, message },
   });
 }
+
+function listTrafficLights_() {
+  const sheet = getSheet_();
+  const lastRow = sheet.getLastRow();
+
+  if (lastRow < 2) {
+    return [];
+  }
+
+  return sheet
+    .getRange(2, 1, lastRow - 1, 2)
+    .getValues()
+    .map(([id, currentSignal]) => ({
+      id: String(id).trim(),
+      currentSignal: String(currentSignal).trim(),
+    }))
+    .filter(({ id }) => id);
+}
+
+function doGet(e) {
+  if (e?.parameter?.action !== "list") {
+    return jsonError_("unknown_action", "Unsupported action");
+  }
+
+  try {
+    return jsonOk_({
+      trafficLights: listTrafficLights_(),
+    });
+  } catch (error) {
+    return jsonError_("storage_error", error.message);
+  }
+}
