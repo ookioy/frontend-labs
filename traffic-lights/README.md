@@ -23,3 +23,7 @@ ID in this file. Restart the Vite server after changing the value.
 The React app sends all API requests through
 `src/api/trafficLightsApi.js`. The Apps Script deployment must provide
 `GET ?action=list` and `POST` with the `updateState` command.
+
+Automatic timer steps update only the in-memory signal. A POST is sent only
+when the user selects **Зберегти поточний сигнал**, so the in-memory and saved
+signals may differ until that action succeeds.
