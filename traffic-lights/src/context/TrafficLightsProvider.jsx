@@ -1,4 +1,8 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  listTrafficLights,
+  updateTrafficLightState,
+} from "../api/trafficLightsApi";
 import TrafficLightsContext from "./trafficLightsContext";
 
 const CYCLE = ["red", "yellow", "green", "yellow"];
@@ -18,8 +22,21 @@ function TrafficLightsProvider({ children }) {
       green: 0,
     },
   });
+  const [serverTrafficLights, setServerTrafficLights] = useState([]);
+  const [loadStatus, setLoadStatus] = useState("loading");
+  const [loadError, setLoadError] = useState("");
+  const [saveStatus, setSaveStatus] = useState("idle");
+  const [saveError, setSaveError] = useState("");
+  const saveInProgress = useRef(false);
 
   const { phaseIndex } = trafficState;
+  const currentSignal = CYCLE[phaseIndex];
+
+  const clearSaveFeedback = useCallback(() => {
+    if (saveInProgress.current) return;
+    setSaveStatus("idle");
+    setSaveError("");
+  }, []);
 
   useEffect(() => {
     if (!isAutomatic) return;
@@ -29,12 +46,77 @@ function TrafficLightsProvider({ children }) {
         ...previous,
         phaseIndex: (previous.phaseIndex + 1) % CYCLE.length,
       }));
+      clearSaveFeedback();
     }, PHASE_FACTOR[CYCLE[phaseIndex]] * baseDuration);
 
     return () => clearTimeout(timeoutId);
-  }, [isAutomatic, phaseIndex, baseDuration]);
+  }, [isAutomatic, phaseIndex, baseDuration, clearSaveFeedback]);
+
+  const reloadTrafficLights = useCallback(async () => {
+    setLoadStatus("loading");
+    setLoadError("");
+
+    try {
+      const trafficLights = await listTrafficLights();
+      const mainTrafficLight = trafficLights.find(({ id }) => id === "main");
+
+      if (!mainTrafficLight) {
+        throw new Error('The server response did not contain the "main" traffic light.');
+      }
+
+      setServerTrafficLights(trafficLights);
+      setTrafficState((previous) => ({
+        ...previous,
+        phaseIndex: MANUAL_PHASE[mainTrafficLight.currentSignal],
+      }));
+      setLoadStatus("success");
+    } catch (error) {
+      setLoadError(
+        error instanceof Error ? error.message : "Failed to load traffic lights.",
+      );
+      setLoadStatus("error");
+    }
+  }, []);
+
+  const saveCurrentSignal = useCallback(async () => {
+    if (saveInProgress.current) return;
+
+    saveInProgress.current = true;
+    setSaveStatus("saving");
+    setSaveError("");
+
+    try {
+      const savedTrafficLight = await updateTrafficLightState(
+        "main",
+        currentSignal,
+      );
+
+      if (savedTrafficLight.id !== "main") {
+        throw new Error('The server response did not confirm the "main" traffic light.');
+      }
+
+      setServerTrafficLights((previous) =>
+        previous.some(({ id }) => id === savedTrafficLight.id)
+          ? previous.map((trafficLight) =>
+              trafficLight.id === savedTrafficLight.id
+                ? savedTrafficLight
+                : trafficLight,
+            )
+          : [...previous, savedTrafficLight],
+      );
+      setSaveStatus("success");
+    } catch (error) {
+      setSaveError(
+        error instanceof Error ? error.message : "Failed to save traffic light.",
+      );
+      setSaveStatus("error");
+    } finally {
+      saveInProgress.current = false;
+    }
+  }, [currentSignal]);
 
   const selectSignal = (color) => {
+    clearSaveFeedback();
     setTrafficState((previous) => ({
       phaseIndex: MANUAL_PHASE[color],
       counters: {
@@ -53,7 +135,6 @@ function TrafficLightsProvider({ children }) {
     );
   };
 
-  const currentSignal = CYCLE[phaseIndex];
   const totalClicks =
     trafficState.counters.red +
     trafficState.counters.yellow +
@@ -61,6 +142,11 @@ function TrafficLightsProvider({ children }) {
 
   const value = {
     currentSignal,
+    serverTrafficLights,
+    loadStatus,
+    loadError,
+    saveStatus,
+    saveError,
     clickCounters: trafficState.counters,
     totalClicks,
     orientation,
@@ -68,6 +154,8 @@ function TrafficLightsProvider({ children }) {
     baseDuration,
     baseDurations: BASE_DURATIONS_MS,
     selectSignal,
+    reloadTrafficLights,
+    saveCurrentSignal,
     startAutomatic,
     stopAutomatic,
     toggleOrientation,
