@@ -1,7 +1,16 @@
-import { NavLink, Outlet } from "react-router";
+import { NavLink, Outlet, useNavigate } from "react-router";
+import { useAuth } from "../auth/AuthContext";
 import "./AppLayout.css";
 
 function AppLayout() {
+  const { user, isAuthenticated, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate("/", { replace: true });
+  };
+
   return (
     <div className="min-h-dvh bg-base-200 text-base-content">
       <header className="border-b border-base-300 bg-base-100">
@@ -18,6 +27,7 @@ function AppLayout() {
             {[
               ["/traffic-light", "Світлофор"],
               ["/stats", "Статистика"],
+              ...(isAuthenticated ? [["/control", "Керування"]] : [["/login", "Увійти"]]),
             ].map(([to, label]) => (
               <NavLink
                 key={to}
@@ -29,6 +39,20 @@ function AppLayout() {
                 {label}
               </NavLink>
             ))}
+            {isAuthenticated && (
+              <>
+                <span className="btn btn-ghost btn-sm no-animation">
+                  {user.name}
+                </span>
+                <button
+                  type="button"
+                  className="btn btn-error btn-outline btn-sm"
+                  onClick={handleLogout}
+                >
+                  Вийти
+                </button>
+              </>
+            )}
           </nav>
         </div>
       </header>
