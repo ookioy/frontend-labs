@@ -15,6 +15,7 @@ const TrafficLights = ({
   onStopAutomatic,
   onToggleOrientation,
   onBaseDurationChange,
+  showControls = true,
 }) => {
   const orientationLabel =
     orientation === "vertical" ? "Вертикальна" : "Горизонтальна";
@@ -25,39 +26,41 @@ const TrafficLights = ({
         <Light
           tlColor="red"
           isActive={currentSignal === "red"}
-          disabled={isAutomatic}
+          disabled={!showControls || isAutomatic}
           onSelect={onSelectSignal}
         />
         <Light
           tlColor="yellow"
           isActive={currentSignal === "yellow"}
-          disabled={isAutomatic}
+          disabled={!showControls || isAutomatic}
           onSelect={onSelectSignal}
         />
         <Light
           tlColor="green"
           isActive={currentSignal === "green"}
-          disabled={isAutomatic}
+          disabled={!showControls || isAutomatic}
           onSelect={onSelectSignal}
         />
       </div>
 
-      <StatsBar
-        red={clickCounters.red}
-        yellow={clickCounters.yellow}
-        green={clickCounters.green}
-        currentSignal={currentSignal}
-        total={totalClicks}
-        orientation={orientation}
-        orientationLabel={orientationLabel}
-        isAutomatic={isAutomatic}
-        baseDuration={baseDuration}
-        baseDurations={baseDurations}
-        onBaseDurationChange={onBaseDurationChange}
-        onStart={onStartAutomatic}
-        onStop={onStopAutomatic}
-        onToggleOrientation={onToggleOrientation}
-      />
+      {showControls && (
+        <StatsBar
+          red={clickCounters.red}
+          yellow={clickCounters.yellow}
+          green={clickCounters.green}
+          currentSignal={currentSignal}
+          total={totalClicks}
+          orientation={orientation}
+          orientationLabel={orientationLabel}
+          isAutomatic={isAutomatic}
+          baseDuration={baseDuration}
+          baseDurations={baseDurations}
+          onBaseDurationChange={onBaseDurationChange}
+          onStart={onStartAutomatic}
+          onStop={onStopAutomatic}
+          onToggleOrientation={onToggleOrientation}
+        />
+      )}
     </div>
   );
 };
