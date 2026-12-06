@@ -19,7 +19,7 @@ const StatsBar = ({
   onToggleOrientation,
 }) => {
   return (
-    <div className="stats-bar">
+    <div className="stats-bar flex w-full flex-col items-center gap-4">
       <StatsSummary
         red={red}
         yellow={yellow}
@@ -29,9 +29,15 @@ const StatsBar = ({
         orientationLabel={orientationLabel}
         isAutomatic={isAutomatic}
       />
-      <label>
-        base:{" "}
+      {isAutomatic && (
+        <p className="text-sm text-base-content/70">
+          Ручні елементи керування недоступні, поки працює автоматичний режим.
+        </p>
+      )}
+      <label className="label gap-2">
+        <span className="label-text">Тривалість</span>
         <select
+          className="select select-bordered select-sm"
           value={baseDuration}
           onChange={(event) => onBaseDurationChange(event.target.value)}
         >
@@ -42,29 +48,31 @@ const StatsBar = ({
           ))}
         </select>
       </label>
-      <button
-        type="button"
-        className="stats-bar__toggle"
-        onClick={onStart}
-        disabled={isAutomatic}
-      >
-        Запустити
-      </button>
-      <button
-        type="button"
-        className="stats-bar__toggle"
-        onClick={onStop}
-        disabled={!isAutomatic}
-      >
-        Зупинити
-      </button>
-      <button
-        type="button"
-        className="stats-bar__toggle"
-        onClick={onToggleOrientation}
-      >
-        layout: {orientation}
-      </button>
+      <div className="flex flex-wrap justify-center gap-2">
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={onStart}
+          disabled={isAutomatic}
+        >
+          Запустити автоматичний режим
+        </button>
+        <button
+          type="button"
+          className="btn btn-error btn-outline"
+          onClick={onStop}
+          disabled={!isAutomatic}
+        >
+          Зупинити
+        </button>
+        <button
+          type="button"
+          className="btn btn-outline"
+          onClick={onToggleOrientation}
+        >
+          Орієнтація: {orientation === "vertical" ? "вертикальна" : "горизонтальна"}
+        </button>
+      </div>
     </div>
   );
 };
