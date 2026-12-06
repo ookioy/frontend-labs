@@ -1,0 +1,36 @@
+.app-layout {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-layout__header {
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.app-layout__nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.app-layout__nav a {
+  padding: 8px 14px;
+  border-radius: 999px;
+  color: var(--text-h);
+  background: var(--social-bg);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.app-layout__nav a.active {
+  color: #fff;
+  background: #7c3aed;
+}
+
+.app-layout__content {
+  flex: 1;
+  padding: 16px;
+}
