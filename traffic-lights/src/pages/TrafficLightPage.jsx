@@ -27,61 +27,90 @@ function TrafficLightPage() {
     ?.currentSignal;
 
   return (
-    <main>
-      <h1>Світлофор</h1>
+    <div className="space-y-4">
+      <h1 className="text-2xl font-semibold sm:text-3xl">Світлофор</h1>
       {loadStatus === "loading" && (
-        <p role="status">Завантаження даних світлофора…</p>
+        <div role="status" className="alert alert-info">
+          <span className="loading loading-spinner loading-sm" aria-hidden="true" />
+          <span>Завантажуємо стан світлофора...</span>
+        </div>
       )}
       {loadStatus === "error" && (
-        <div role="alert">
-          <p>Не вдалося завантажити збережений серверний стан.</p>
-          <p>{loadError}</p>
-          <button type="button" onClick={reloadTrafficLights}>
+        <div role="alert" className="alert alert-error">
+          <div className="flex flex-1 flex-col gap-1">
+            <span className="font-semibold">
+              Не вдалося завантажити дані.
+            </span>
+            <span className="text-sm">{loadError}</span>
+          </div>
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={reloadTrafficLights}
+          >
             Повторити
           </button>
         </div>
       )}
       {loadStatus === "success" && (
-        <>
-          <TrafficLights
-            currentSignal={currentSignal}
-            clickCounters={clickCounters}
-            totalClicks={totalClicks}
-            orientation={orientation}
-            isAutomatic={isAutomatic}
-            baseDuration={baseDuration}
-            baseDurations={baseDurations}
-            onSelectSignal={selectSignal}
-            onStartAutomatic={startAutomatic}
-            onStopAutomatic={stopAutomatic}
-            onToggleOrientation={toggleOrientation}
-            onBaseDurationChange={setBaseDuration}
-          />
-          <section aria-label="Збереження стану світлофора">
-            <button
-              type="button"
-              onClick={saveCurrentSignal}
-              disabled={saveStatus === "saving"}
-            >
-              Зберегти поточний сигнал
-            </button>
-            {saveStatus === "saving" && (
-              <p role="status">Збереження поточного сигналу…</p>
-            )}
-            {saveStatus === "success" && (
-              <p role="status">
-                Сервер підтвердив збереження сигналу: {savedSignal}.
-              </p>
-            )}
-            {saveStatus === "error" && (
-              <p role="alert">
-                Не вдалося підтвердити збереження сигналу. {saveError}
-              </p>
-            )}
+        <div className="grid gap-4 lg:grid-cols-2">
+          <section className="card bg-base-100 shadow-sm">
+            <div className="card-body items-center">
+              <h2 className="card-title">Світлофор</h2>
+              <TrafficLights
+                currentSignal={currentSignal}
+                clickCounters={clickCounters}
+                totalClicks={totalClicks}
+                orientation={orientation}
+                isAutomatic={isAutomatic}
+                baseDuration={baseDuration}
+                baseDurations={baseDurations}
+                onSelectSignal={selectSignal}
+                onStartAutomatic={startAutomatic}
+                onStopAutomatic={stopAutomatic}
+                onToggleOrientation={toggleOrientation}
+                onBaseDurationChange={setBaseDuration}
+              />
+            </div>
           </section>
-        </>
+          <section
+            className="card bg-base-100 shadow-sm"
+            aria-label="Збереження стану світлофора"
+          >
+            <div className="card-body gap-4">
+              <h2 className="card-title">Керування і збереження</h2>
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={saveCurrentSignal}
+                disabled={saveStatus === "saving"}
+                aria-busy={saveStatus === "saving"}
+              >
+                {saveStatus === "saving"
+                  ? "Збереження…"
+                  : "Зберегти поточний сигнал"}
+              </button>
+              {saveStatus === "saving" && (
+                <div role="status" className="alert alert-info">
+                  <span className="loading loading-spinner loading-sm" aria-hidden="true" />
+                  <span>Збереження поточного сигналу…</span>
+                </div>
+              )}
+              {saveStatus === "success" && (
+                <div role="status" className="alert alert-success">
+                  Сервер підтвердив збереження сигналу: {savedSignal}.
+                </div>
+              )}
+              {saveStatus === "error" && (
+                <div role="alert" className="alert alert-error">
+                  Не вдалося підтвердити збереження сигналу. {saveError}
+                </div>
+              )}
+            </div>
+          </section>
+        </div>
       )}
-    </main>
+    </div>
   );
 }
 
