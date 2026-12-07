@@ -35,6 +35,18 @@ function TrafficLightsProvider({ children }) {
   const isF1ControlDisabled = currentSignal === "green";
   const effectiveF1State = isF1ControlDisabled ? "stop" : f1State;
 
+  useEffect(() => {
+    if (isF1ControlDisabled) return;
+
+    const intervalId = setInterval(() => {
+      setF1State((previous) =>
+        previous === "stop" ? "start" : "stop"
+      );
+    }, 10000);
+
+    return () => clearInterval(intervalId);
+  }, [isF1ControlDisabled]);
+
   const clearSaveFeedback = useCallback(() => {
     if (saveInProgress.current) return;
     setSaveStatus("idle");

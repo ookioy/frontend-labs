@@ -27,7 +27,12 @@ function AppLayout() {
             {[
               ["/traffic-light", "Світлофор"],
               ["/stats", "Статистика"],
-              ...(isAuthenticated ? [["/control", "Керування"]] : [["/login", "Увійти"]]),
+              ...(isAuthenticated
+                ? [
+                    ["/control", "Керування"],
+                    ["/f1-traffic-light", "Світлофор F1"],
+                  ]
+                : [["/login", "Увійти"]]),
             ].map(([to, label]) => (
               <NavLink
                 key={to}
