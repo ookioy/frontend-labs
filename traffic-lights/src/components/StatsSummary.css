@@ -1,0 +1,13 @@
+.stats-summary {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  color: #1f2937;
+  font-weight: 600;
+}
+
+.stats-bar .stats-summary {
+  display: contents;
+}

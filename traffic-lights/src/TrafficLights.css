@@ -1,0 +1,32 @@
+.traffic-lights {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  background-color: #1f2937;
+  margin: 0 auto;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.traffic-lights--vertical {
+  flex-direction: column;
+  width: min(100%, 180px);
+  padding: 16px 10px;
+}
+
+.traffic-lights--horizontal {
+  flex-direction: row;
+  flex-wrap: wrap;
+  width: min(100%, 440px);
+  padding: 12px;
+}
+
+.traffic-lights__counters {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 12px;
+  color: #1f2937;
+  font-weight: 600;
+}
