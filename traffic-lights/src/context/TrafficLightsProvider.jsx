@@ -27,10 +27,13 @@ function TrafficLightsProvider({ children }) {
   const [loadError, setLoadError] = useState("");
   const [saveStatus, setSaveStatus] = useState("idle");
   const [saveError, setSaveError] = useState("");
+  const [f1State, setF1State] = useState("stop");
   const saveInProgress = useRef(false);
 
   const { phaseIndex } = trafficState;
   const currentSignal = CYCLE[phaseIndex];
+  const isF1ControlDisabled = currentSignal === "green";
+  const effectiveF1State = isF1ControlDisabled ? "stop" : f1State;
 
   const clearSaveFeedback = useCallback(() => {
     if (saveInProgress.current) return;
@@ -157,6 +160,13 @@ function TrafficLightsProvider({ children }) {
       previous === "vertical" ? "horizontal" : "vertical"
     );
   };
+  const toggleF1State = () => {
+    if (isF1ControlDisabled) return;
+
+    setF1State((previous) =>
+      previous === "stop" ? "start" : "stop"
+    );
+  };
 
   const totalClicks =
     trafficState.counters.red +
@@ -176,12 +186,15 @@ function TrafficLightsProvider({ children }) {
     isAutomatic,
     baseDuration,
     baseDurations: BASE_DURATIONS_MS,
+    f1State: effectiveF1State,
+    isF1ControlDisabled,
     selectSignal,
     reloadTrafficLights,
     saveCurrentSignal,
     startAutomatic,
     stopAutomatic,
     toggleOrientation,
+    toggleF1State,
     setBaseDuration: setBaseDurationFromValue,
   };
 
