@@ -14,7 +14,7 @@ function AppLayout() {
   return (
     <div className="min-h-dvh bg-base-200 text-base-content">
       <header className="border-b border-base-300 bg-base-100">
-        <div className="navbar mx-auto max-w-5xl px-3 sm:px-6">
+        <div className="navbar mx-auto max-w-5xl flex-wrap gap-2 px-3 py-2 sm:px-6">
           <NavLink
             to="/"
             end
@@ -23,7 +23,7 @@ function AppLayout() {
           >
             Traffic Lights
           </NavLink>
-          <nav className="ml-auto flex gap-1" aria-label="Головна навігація">
+          <nav className="ml-auto flex flex-wrap justify-end gap-1" aria-label="Головна навігація">
             {[
               ["/traffic-light", "Світлофор"],
               ["/stats", "Статистика"],
