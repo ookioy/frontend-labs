@@ -18,10 +18,20 @@ function F1TrafficLightPage() {
     yellow: "Жовтий",
     green: "Зелений",
   };
+  const signalBadgeClasses = {
+    red: "badge-error",
+    yellow: "badge-warning",
+    green: "badge-success",
+  };
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-semibold sm:text-3xl">Світлофор F1</h1>
+    <div className="space-y-5">
+      <header className="space-y-1">
+        <h1 className="text-2xl font-semibold sm:text-3xl">Світлофор F1</h1>
+        <p className="text-sm text-base-content/70">
+          Синхронізоване керування автомобільним і гоночним світлофорами.
+        </p>
+      </header>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="card bg-base-100 shadow-sm">
@@ -35,7 +45,10 @@ function F1TrafficLightPage() {
               isAutomatic={false}
               showControls={false}
             />
-            <div className="badge badge-lg">
+            <div
+              className={`badge badge-lg ${signalBadgeClasses[currentSignal]}`}
+              aria-label={`Поточний стан: ${signalNames[currentSignal]}`}
+            >
               Поточний стан: {signalNames[currentSignal]}
             </div>
           </div>
@@ -46,19 +59,31 @@ function F1TrafficLightPage() {
             <h2 className="card-title">Світлофор Формули-1</h2>
             <F1TrafficLight state={f1State} />
 
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={toggleF1State}
-              disabled={isF1ControlDisabled}
-              aria-describedby={
-                isF1ControlDisabled ? "f1-control-explanation" : undefined
-              }
-            >
-              {f1State === "stop"
-                ? "Увімкнути старт"
-                : "Увімкнути стоп"}
-            </button>
+            <div className="flex flex-col items-center gap-3">
+              <span
+                className={`badge badge-lg ${
+                  isF1ControlDisabled ? "badge-error" : "badge-success"
+                }`}
+              >
+                Кнопка: {isF1ControlDisabled ? "заблокована" : "активна"}
+              </span>
+
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={toggleF1State}
+                disabled={isF1ControlDisabled}
+                aria-describedby={
+                  isF1ControlDisabled ? "f1-control-explanation" : undefined
+                }
+              >
+                {isF1ControlDisabled
+                  ? "Заблоковано"
+                  : f1State === "stop"
+                    ? "Увімкнути старт"
+                    : "Увімкнути стоп"}
+              </button>
+            </div>
 
             {isF1ControlDisabled ? (
               <p
